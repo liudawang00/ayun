@@ -1,0 +1,9 @@
+{
+  "title": "JSON 格式化",
+  "category": "开发辅助",
+  "desc": "自动缩进 JSON，让嵌套数据更易读。",
+  "file": "files/pretty.py",
+  "example": "python pretty.py data.json",
+  "version": "1.0.0",
+  "runner": "pretty"
+}

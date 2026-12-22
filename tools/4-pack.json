@@ -1,0 +1,9 @@
+{
+  "title": "文件夹打包",
+  "category": "文件处理",
+  "desc": "一键压缩为 ZIP，保留原有目录结构。",
+  "file": "files/pack.py",
+  "example": "python pack.py \"D:/照片\"",
+  "version": "1.0.0",
+  "runner": "pack"
+}

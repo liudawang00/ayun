@@ -1,0 +1,9 @@
+{
+  "title": "文件清单生成器",
+  "category": "文件处理",
+  "desc": "扫描文件夹，将路径和大小导出为 CSV。",
+  "file": "files/inventory.py",
+  "example": "python inventory.py \"D:/资料\"",
+  "version": "1.0.0",
+  "runner": "inventory"
+}

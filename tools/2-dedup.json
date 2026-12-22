@@ -1,0 +1,9 @@
+{
+  "title": "文本去重助手",
+  "category": "文本处理",
+  "desc": "按行去除重复内容和空行，保留文字原来的顺序。",
+  "file": "files/dedup.py",
+  "example": "python dedup.py list.txt",
+  "version": "1.0.0",
+  "runner": "dedup"
+}

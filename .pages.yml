@@ -1,0 +1,37 @@
+media:
+  input: public/files
+  output: files
+content:
+  - name: tools
+    label: 工具库
+    type: collection
+    path: tools
+    format: json
+    filename: "{primary}.json"
+    fields:
+      - {name: title, label: 工具名称, type: string, required: true}
+      - {name: category, label: 分类, type: string, required: true}
+      - {name: desc, label: 简介, type: text, required: true}
+      - {name: file, label: 下载文件, type: file, required: true}
+      - name: runner
+        label: 网页版功能（留空则仅下载）
+        type: select
+        options:
+          values:
+            - {value: inventory, label: 文件清单}
+            - {value: dedup, label: 文本去重}
+            - {value: pretty, label: JSON 格式化}
+            - {value: pack, label: ZIP 打包}
+            - {value: count, label: 字数统计}
+            - {value: digest, label: SHA-256 校验}
+      - {name: version, label: 版本号, type: string, default: "1.0.0"}
+      - {name: example, label: 运行示例, type: string, required: true}
+  - name: posts
+    label: 博客
+    type: collection
+    path: posts
+    filename: "{primary}.md"
+    fields:
+      - {name: title, label: 标题, type: string, required: true}
+      - {name: body, label: 正文, type: rich-text}
+

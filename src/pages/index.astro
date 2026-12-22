@@ -1,0 +1,85 @@
+---
+import {SquareTerminal,Search,Moon,Sun,ArrowDown,ArrowUpRight,Download,FolderOpen,CopyMinus,Braces,FileArchive,TextCursorInput,Fingerprint,BookOpen,X,ChevronRight,Box} from 'lucide-astro'
+import '@fontsource-variable/space-grotesk'
+import '../style.css'
+const tools=Object.values(import.meta.glob('../../tools/*.json',{eager:true,import:'default'})) as any[]
+const posts=Object.values(import.meta.glob('../../posts/*.md',{eager:true})) as any[]
+const icons=[FolderOpen,CopyMinus,Braces,FileArchive,TextCursorInput,Fingerprint]
+---
+<html lang="zh-CN">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>阿云 · 实用脚本与折腾笔记</title>
+<script is:inline>document.documentElement.classList.toggle('dark',localStorage.theme==='dark')</script></head>
+<body id="top">
+<header><div class="wrap bar">
+<a href="#top" class="brand"><span><SquareTerminal size={25}/></span>阿云</a>
+<nav><a href="#top" class="active">首页</a><a href="#tools">工具库</a><a href="#blog">博客</a><button data-open="about">关于</button></nav>
+<div class="actions"><button class="search" data-open="find" aria-label="搜索"><Search size={17}/><span>搜索工具或文章</span><kbd>/</kbd></button>
+<button id="theme" aria-label="切换明暗主题"><Moon size={21}/><Sun size={21}/></button></div>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div class="intro"><div class="eyebrow"><i></i> PERSONAL TOOLBOX</div>
+<h1>小工具，<em>大用处<svg viewBox="0 0 180 16" preserveAspectRatio="none"><path d="M3 12Q87 -1 177 9" stroke="#ffda54" stroke-width="8" fill="none" stroke-linecap="round"/></svg></em>。</h1>
+<p>实用小工具，打开就能用，也可以下载脚本。</p>
+<div class="buttons"><a class="primary" href="#tools">浏览工具 <ArrowDown size={18}/></a><a href="#blog"><BookOpen size={17}/> 阅读博客</a></div></div>
+<img src="./desk.svg" alt="复古电脑与漂浮的文件夹和代码窗口"/>
+</section>
+<section id="tools">
+<div class="sectionhead"><h2><Box/>工具库 <small>{String(tools.length).padStart(2,'0')}</small></h2>
+<div class="filters">{['全部',...new Set(tools.map(t=>t.category))].map((c,i)=><button aria-pressed={i===0} data-cat={c}>{c}</button>)}</div></div>
+<div class="grid">{tools.map((t,i)=>{const Icon=icons[i%6];return <article data-group={t.category}>
+<div class="title"><span class={'icon c'+i%6}><Icon size={26}/></span><div><h3><button data-open={'t'+i}>{t.title}</button></h3><div class="meta">Python <b>·</b> v{t.version}</div></div><ArrowUpRight size={19}/></div>
+<p>{t.desc}</p>
+<footer>{t.runner?<button data-run={t.runner} data-title={t.title}>在线使用 <ArrowUpRight size={16}/></button>:<span>{t.category}</span>}<a download href={t.file}> <Download size={16}/>下载脚本</a></footer>
+</article>})}</div>
+</section>
+<section id="blog"><h2><BookOpen/>博客笔记</h2>
+{posts.map((p,i)=><button class="post" data-open={'p'+i}>{p.frontmatter.title}<ChevronRight size={18}/></button>)}</section>
+</main><div class="wrap end">© 2026 阿云 <a href="https://app.pagescms.org/" rel="noopener" target="_blank">管理后台 ↗</a> <a href="#top">返回顶部 ↑</a></div>
+{tools.map((t,i)=><dialog id={'t'+i} data-entry={t.title}><h2>{t.title}</h2><p>{t.desc}</p><h3>运行示例</h3><pre>{t.example}</pre><p>示例脚本仅需 Python 3.10+。在下载目录打开终端，把示例参数换成自己的路径。文本请用 UTF-8 编码。若生成文件，会保存到当前目录，已有同名文件时会停止。</p><div class="buttons">{t.runner&&<button class="primary" data-title={t.title} data-run={t.runner}>在线使用</button>}<a href={t.file} download><Download size={17}/>下载脚本</a></div></dialog>)}
+{posts.map(({Content,frontmatter},i)=><dialog id={'p'+i} data-entry={frontmatter.title}><h2>{frontmatter.title}</h2><Content/></dialog>)}
+<dialog id="about"><h2>关于阿云</h2><p>你好，欢迎来我的工具小站！这里放着一些帮我处理重复工作的脚本，以及使用它们时积累的小经验。</p><p>工具可在浏览器中使用，也可下载到电脑上运行，文件无需上传。第一次使用建议先拿副本试一试。</p></dialog>
+<dialog id="find"><h2>搜索阿云</h2><input type="search" placeholder="输入工具名、用途或文章关键词" autofocus aria-label="搜索关键词"/><div id="results"></div></dialog>
+<dialog id="online">
+<h2></h2><p id="info"></p>
+<textarea aria-label="输入内容" placeholder="在这里粘贴内容…" rows="6" maxlength="500000" spellcheck="false"></textarea>
+<div id="select"><label>选择文件<input id="pick" type="file"/></label><label id="dirlabel">选择文件夹<input id="folder" type="file" webkitdirectory multiple/></label></div>
+<div id="notice"></div>
+<div class="buttons"><button id="run" class="primary"></button><button id="sample">填入示例</button></div>
+<output aria-live="polite"></output><a id="save" hidden download>下载结果 ↓</a>
+</dialog>
+<template id="closer"><button class="close" aria-label="关闭"><X size={21}/></button></template>
+<script>
+import '../online.js'
+const $=(s:string)=>document.querySelector<HTMLElement>(s)!
+const all=(s:string)=>Array.from(document.querySelectorAll<HTMLElement>(s))
+$('#theme').onclick=()=>localStorage.theme=document.documentElement.classList.toggle('dark')?'dark':'light'
+all('[data-cat]').forEach(b=>b.onclick=()=>{
+ all('[data-cat]').forEach(a=>a.setAttribute('aria-pressed',String(a===b)))
+ all('article').forEach(a=>a.hidden=b.dataset.cat!=='全部'&&a.dataset.group!==b.dataset.cat)
+})
+const input=document.querySelector<HTMLInputElement>('#find input')!
+const show=(id:string)=>{
+ document.querySelector('dialog[open]')?.close()
+ if(id==='find'){input.value='';search()}
+ document.querySelector<HTMLDialogElement>('#'+id)!.showModal()
+}
+function search(){
+ const results=$('#results');results.replaceChildren()
+ for(const d of all('[data-entry]')){
+ if(!(d.textContent||'').toLowerCase().includes(input.value.trim().toLowerCase()))continue
+ const btn=document.createElement('button');btn.className='post';btn.textContent=(d.id.startsWith('t')?'工具 · ':'博客 · ')+d.dataset.entry;btn.onclick=()=>show(d.id);results.append(btn)
+ }
+ if(!results.children.length)results.textContent='没有匹配的内容，换个关键词试试。'
+}
+input.oninput=search
+all('[data-open]').forEach(b=>b.onclick=()=>show(b.dataset.open!))
+document.querySelectorAll('dialog').forEach(d=>{
+ d.append(document.querySelector<HTMLTemplateElement>('#closer')!.content.cloneNode(true))
+ d.querySelector<HTMLButtonElement>('.close')!.onclick=()=>d.close()
+ d.onclick=e=>{if(e.target===d&& !d.matches(':hover'))d.close()}
+})
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!document.querySelector('dialog[open]')){e.preventDefault();show('find')}})
+function nav(){all('nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===(location.hash||'#top')))}
+window.addEventListener('hashchange',nav);nav()
+</script></body></html>

@@ -1,0 +1,25 @@
+{
+  "name": "toolbox-site",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "astro",
+    "build": "astro build",
+    "preview": "astro preview",
+    "postbuild": "node relative.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "astro": "^5.18.2",
+    "fflate": "^0.8.4",
+    "lucide-astro": "^0.556.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

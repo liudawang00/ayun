@@ -1,0 +1,9 @@
+{
+  "title": "文件校验助手",
+  "category": "开发辅助",
+  "desc": "分块读取文件，计算 SHA-256 校验值。",
+  "file": "files/digest.py",
+  "example": "python digest.py archive.zip",
+  "version": "1.0.0",
+  "runner": "digest"
+}
