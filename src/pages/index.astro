@@ -1,5 +1,5 @@
 ---
-import {SquareTerminal,Search,Moon,Sun,ArrowDown,ArrowUpRight,Download,FolderOpen,CopyMinus,Braces,FileArchive,TextCursorInput,Fingerprint,BookOpen,X,ChevronRight,Box} from 'lucide-astro'
+import {FileText,Clapperboard,Captions,SquareTerminal,Search,Moon,Sun,ArrowDown,ArrowUpRight,Download,FolderOpen,CopyMinus,Braces,FileArchive,TextCursorInput,Fingerprint,BookOpen,X,ChevronRight,Box} from 'lucide-astro'
 import '@fontsource-variable/space-grotesk'
 import '../style.css'
 const tools=Object.values(import.meta.glob('../../tools/*.json',{eager:true,import:'default'})) as any[]
@@ -27,21 +27,23 @@ const icons=[FolderOpen,CopyMinus,Braces,FileArchive,TextCursorInput,Fingerprint
 <section id="tools">
 <div class="sectionhead"><h2><Box/>工具库 <small>{String(tools.length).padStart(2,'0')}</small></h2>
 <div class="filters">{['全部',...new Set(tools.map(t=>t.category))].map((c,i)=><button aria-pressed={i===0} data-cat={c}>{c}</button>)}</div></div>
-<div class="grid">{tools.map((t,i)=>{const Icon=icons[i%6];return <article data-group={t.category}>
-<div class="title"><span class={'icon c'+i%6}><Icon size={26}/></span><div><h3><button data-open={'t'+i}>{t.title}</button></h3><div class="meta">Python <b>·</b> v{t.version}</div></div><ArrowUpRight size={19}/></div>
+<div class="grid">{tools.map((t,i)=>{const Icon=({word:FileText,studio:Clapperboard,srt:Captions} as any)[t.runner]||icons[i%6];return <article data-group={t.category}>
+<div class="title"><span class={'icon c'+i%6}><Icon size={26}/></span><div><h3><button data-open={'t'+i}>{t.title}</button></h3><div class="meta">{t.runner==='word'?'DOCX':t.runner==='studio'?'Windows':'Python'} <b>·</b> v{t.version}</div></div><ArrowUpRight size={19}/></div>
 <p>{t.desc}</p>
-<footer>{t.runner?<button data-run={t.runner} data-title={t.title}>在线使用 <ArrowUpRight size={16}/></button>:<span>{t.category}</span>}<a download href={t.file}> <Download size={16}/>下载脚本</a></footer>
+<footer>{t.runner?<button data-run={t.runner} data-title={t.title}>在线使用 <ArrowUpRight size={16}/></button>:<span>{t.category}</span>}<a download href={t.file}> <Download size={16}/>{t.file.endsWith('.zip')?'下载工具包':'下载脚本'}</a></footer>
 </article>})}</div>
 </section>
 <section id="blog"><h2><BookOpen/>博客笔记</h2>
 {posts.map((p,i)=><button class="post" data-open={'p'+i}>{p.frontmatter.title}<ChevronRight size={18}/></button>)}</section>
 </main><div class="wrap end">© 2026 阿云 <a href="https://app.pagescms.org/github/liudawang00/ayun/main" rel="noopener" target="_blank">管理后台 ↗</a> <a href="#top">返回顶部 ↑</a></div>
-{tools.map((t,i)=><dialog id={'t'+i} data-entry={t.title}><h2>{t.title}</h2><p>{t.desc}</p><h3>运行示例</h3><pre>{t.example}</pre><p>示例脚本仅需 Python 3.10+。在下载目录打开终端，把示例参数换成自己的路径。文本请用 UTF-8 编码。若生成文件，会保存到当前目录，已有同名文件时会停止。</p><div class="buttons">{t.runner&&<button class="primary" data-title={t.title} data-run={t.runner}>在线使用</button>}<a href={t.file} download><Download size={17}/>下载脚本</a></div></dialog>)}
+{tools.map((t,i)=><dialog id={'t'+i} data-entry={t.title}><h2>{t.title}</h2><p>{t.desc}</p><h3>运行示例</h3><pre>{t.example}</pre><p>{t.guide||"示例脚本仅需 Python 3.10+。在下载目录打开终端，把示例参数换成自己的路径。文本请用 UTF-8 编码。若生成文件，会保存到当前目录，已有同名文件时会停止。"}</p><div class="buttons">{t.runner&&<button class="primary" data-title={t.title} data-run={t.runner}>在线使用</button>}<a href={t.file} download><Download size={17}/>{t.file.endsWith('.zip')?'下载工具包':'下载脚本'}</a></div></dialog>)}
 {posts.map(({Content,frontmatter},i)=><dialog id={'p'+i} data-entry={frontmatter.title}><h2>{frontmatter.title}</h2><Content/></dialog>)}
 <dialog id="about"><h2>关于阿云</h2><p>你好，欢迎来我的工具小站！这里放着一些帮我处理重复工作的脚本，以及使用它们时积累的小经验。</p><p>工具可在浏览器中使用，也可下载到电脑上运行，文件无需上传。第一次使用建议先拿副本试一试。</p></dialog>
 <dialog id="find"><h2>搜索阿云</h2><input type="search" placeholder="输入工具名、用途或文章关键词" autofocus aria-label="搜索关键词"/><div id="results"></div></dialog>
 <dialog id="online">
 <h2></h2><p id="info"></p>
+<div id="repo"><input type="url" placeholder="https://github.com/作者/项目" aria-label="公开仓库网址"/><button id="draft">读取公开项目并生成草稿</button></div>
+<label id="speed">估算语速 <select aria-label="每秒字数">{Array.from({length:10},(_,i)=><option value={i+1} selected={i===3}>{i+1} 字／秒</option>)}</select></label>
 <textarea aria-label="输入内容" placeholder="在这里粘贴内容…" rows="6" maxlength="500000" spellcheck="false"></textarea>
 <div id="select"><label>选择文件<input id="pick" type="file"/></label><label id="dirlabel">选择文件夹<input id="folder" type="file" webkitdirectory multiple/></label></div>
 <div id="notice"></div>

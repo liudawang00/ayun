@@ -5,7 +5,30 @@ const area=get('textarea'), pick=get('#pick'), folder=get('#folder'), run=get('#
 const result=get('output'),save=get('#save'),notice=get('#notice')
 const labels={inventory:'生成清单',pack:'生成 ZIP',digest:'计算校验值',pretty:'格式化',dedup:'开始去重',count:'统计字数'}
 const samples={pretty:'{"name":"阿云","tools":["脚本","博客"]}',dedup:'苹果\n香蕉\n苹果\n\n橙子',count:'你好，阿云！Hello world.'}
+Object.assign(labels,{studio:'生成分镜 TXT',srt:'生成字幕'})
+samples.studio='开场|分享文件|如何在手机与电脑之间互传文件？\n准备|连接网络|先把两台设备连到同一个局域网。\n操作|选择设备|选择一份测试文件，确认接收设备后发送。'
+samples.srt='欢迎来到阿云工具库。\n粘贴一段旁白，选好语速，就可以生成字幕了。'
+const repo=get('#repo input'),speed=get('#speed select')
 let mode,files=[],url,revision=0
+speed.onchange=reset
+repo.oninput=()=>{notice.textContent='';reset()}
+get('#draft').onclick=async()=>{
+ reset()
+ const id=revision
+ const match=repo.value.trim().match(/^https:\/\/github\.com\/([\w-]+\/[\w.-]+)\/?$/i)
+ if(!match){notice.textContent='请填写完整的 GitHub 公开仓库网址。';return}
+ if(area.value.trim()&&!confirm('用项目草稿替换当前分镜？'))return
+ notice.textContent='正在读取公开项目…'
+ try{
+  const res=await fetch('https://api.github.com/repos/'+match[1],{credentials:'omit',signal:AbortSignal.timeout(10000)})
+  if(!res.ok)throw Error()
+  const data=await res.json()
+  if(revision!==id)return
+  const desc=(data.description||'请填写项目简介').replace(/[|\r\n{}\\]/g,' ')
+  area.value='开源工具|'+data.name+'|今天来看看 '+data.name+'。\n项目简介|核心用途|'+desc+'\n上手体验|操作步骤|请根据实测填写步骤。\n使用前|查看许可|项目许可为 '+(data.license?.spdx_id||'未知')+'。'
+  notice.textContent='已生成，请核对简介并补充实测步骤。'
+ }catch{if(revision===id)notice.textContent='读取失败，请检查网址或手工填写分镜。'}
+}
 function reset(){
  revision++
  if(url)URL.revokeObjectURL(url)
@@ -24,9 +47,15 @@ document.querySelectorAll('[data-run]').forEach(btn=>btn.onclick=()=>{
  document.querySelector('dialog[open]')?.close()
  clear()
  mode=btn.dataset.run
+ if(mode==='word'){location.href='./word/index.html';return}
+ repo.value=''
+ get('#repo').hidden=mode!=='studio'
+ get('#speed').hidden=mode!=='srt'
  const text=Object.hasOwn(samples,mode)
  get('h2').textContent=btn.dataset.title
  get('#info').textContent=text?'粘贴内容或试用示例，数据只在你的浏览器中处理。':(mode==='digest'?'选择一个文件，最大 100 MB。':mode==='pack'?'选择文件或文件夹，合计最多 50 MB，不含空目录。':'选择文件或文件夹，导出相对路径和字节数。')+' 文件不会上传。'
+ if(mode==='studio')get('#info').textContent='每行填写「章节|标题|旁白」，导出 TXT 后在下载版中打开并合成视频。可选用 GitHub 公开接口生成草稿，仅发送仓库名。'
+ if(mode==='srt')get('#info').textContent='粘贴纯旁白或工作台分镜。时间按字数估算，导入剪辑软件后请对照音频微调。'
  area.hidden=get('#sample').hidden=!text
  get('#select').hidden=text
  get('#dirlabel').hidden=mode==='digest'||!('webkitdirectory' in folder)
@@ -35,7 +64,7 @@ document.querySelectorAll('[data-run]').forEach(btn=>btn.onclick=()=>{
  panel.showModal()
  if(text)area.focus()
 })
-area.oninput=reset
+area.oninput=()=>{notice.textContent='';reset()}
 get('#sample').onclick=()=>{reset();area.value=samples[mode];area.focus()}
 for(const el of [pick,folder]) el.onchange=()=>{
  reset()
@@ -55,6 +84,27 @@ run.onclick=async()=>{
  const id=revision,s=area.value
  try{
  if(!area.hidden&&!s.trim())throw Error('请先输入内容，或点击「填入示例」。')
+ if(mode==='studio'){
+  const lines=s.split(/\r?\n/).filter(l=>l.trim())
+  const rows=lines.map(l=>l.split('|').map(v=>v.trim()))
+  const bad=rows.findIndex(r=>r.length!==3||r.some(v=>!v||/[{}\\]|请根据|请填写/.test(v)))
+  if(bad>=0)throw Error('请检查第 '+(bad+1)+' 镜，填齐章节、标题和旁白，去掉占位提示、反斜杠和花括号。')
+  return finish(rows.map(r=>r.join('|')).join('\n'),'script.txt',rows.map((r,i)=>'第 '+(i+1)+' 镜 · '+r[0]+' / '+r[1]+'\n'+r[2]).join('\n\n').slice(0,3000))
+ }
+ if(mode==='srt'){
+  const stamp=ms=>[Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')+','+String(ms%1000).padStart(3,'0')
+  let t=0,n=0,out=''
+  for(const line of s.split(/\r?\n/)){
+   const parts=line.split('|'),text=(parts.length===3?parts[2]:line).trim()
+   for(const chunk of text.match(/.{1,16}?[，。？！：；]|.{1,16}/gu)||[]){
+    const end=t+Math.max(800,Math.round([...chunk].length*1000/Number(speed.value)))
+    out+=++n+'\n'+stamp(t)+' --> '+stamp(end)+'\n'+chunk+'\n\n'
+    t=end+160
+   }
+  }
+  if(!n)throw Error('未找到旁白。')
+  return finish('\uFEFF'+out,'subtitles.srt')
+ }
  if(mode==='pretty'){
  // Only whitespace is changed so that large numbers and duplicate keys survive.
  JSON.parse(s)

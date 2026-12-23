@@ -1,0 +1,10 @@
+{
+  "runner": "studio",
+  "title": "GitHub 视频工作台",
+  "category": "视频创作",
+  "desc": "在线制作项目分镜，下载版可合成横竖屏视频。",
+  "file": "files/video-studio.zip",
+  "example": "解压后双击 Start.cmd",
+  "guide": "网页端可整理分镜并导出 TXT。Windows 版可读取公开仓库、生成配音和视频，需 Python 3.12（含 Tk）、FFmpeg（含 libass）、PowerShell 和 Microsoft Huihui Desktop 语音。",
+  "version": "1.0.0"
+}

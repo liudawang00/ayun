@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word 转 PDF · 阿云</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3fc;color:#231f36;font:15px/1.65 "Microsoft YaHei",sans-serif}
+body>header{max-width:940px;margin:24px auto;padding:26px 5%;background:white;border-radius:22px}
+body>header h1{margin:8px 0}body>header p{margin:6px 0 20px;color:#5b566d}body>header a{color:#6645b6;text-decoration:none}
+button,label{display:inline-block;border:none;cursor:pointer;padding:12px 18px;border-radius:12px;background:#282339;color:white;font:inherit;margin:0 8px 6px 0}button{background:#6541b3}button:disabled{opacity:.45;cursor:default}label:focus-within{outline:3px solid #aa8bef}input{position:absolute;width:1px;height:1px;opacity:0}output{display:block;overflow-wrap:anywhere;margin-top:8px}main{overflow:auto}
+@page{margin:0}
+@media print{body>header{display:none}body,main,.docx-wrapper{background:white!important;margin:0!important;padding:0!important;overflow:visible!important;display:block!important}section.docx{box-shadow:none!important;margin:0!important;break-after:page}section.docx:last-child{break-after:auto}}
+</style></head><body>
+<header><a href="../index.html#tools">← 阿云工具库</a>
+<h1>Word 转 PDF</h1><p>选择本机 DOCX 文档（20 MB 以内），预览后在打印窗口选择「另存为 PDF」。建议关闭页眉页脚，纸张选原稿尺寸。复杂排版可能变化，请核对分页。旧版 DOC 请使用 Windows 下载版。</p>
+<label>选择 DOCX<input type="file" accept=".docx"></label><button disabled>打印 / 另存为 PDF</button>
+<output aria-live="polite">文件只在本机处理，不上传。</output></header>
+<main></main>
+<script src="jszip.min.js"></script><script src="docx-preview.min.js"></script><script src="convert.js"></script></body></html>

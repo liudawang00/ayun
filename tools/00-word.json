@@ -1,0 +1,10 @@
+{
+  "runner": "word",
+  "title": "Word 转 PDF",
+  "category": "文件处理",
+  "desc": "本地预览 DOCX，打印保存为 PDF。",
+  "file": "files/word-pdf.zip",
+  "example": "解压后双击 index.html",
+  "guide": "浏览器版支持 DOCX，复杂排版请核对。下载包还含 Windows 批量转换脚本，需安装 Python 3.10+ 和 LibreOffice，支持 DOC 和 DOCX。",
+  "version": "1.0.0"
+}

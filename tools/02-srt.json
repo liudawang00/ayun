@@ -1,0 +1,10 @@
+{
+  "runner": "srt",
+  "title": "旁白转字幕",
+  "category": "视频创作",
+  "desc": "按语速估算时间轴，导出 SRT 字幕。",
+  "file": "files/subtitles.py",
+  "example": "python subtitles.py script.txt --speed 4",
+  "guide": "使用 Python 3.10+。输入 UTF-8 文本或工作台分镜，语速单位为字／秒。字幕按字数估算，请对照音频校准。",
+  "version": "1.0.0"
+}

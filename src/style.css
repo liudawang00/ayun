@@ -18,3 +18,6 @@ dialog{background:var(--paper);color:var(--ink);border:none;padding:34px;width:m
 #select input{opacity:0;position:absolute;inset:0;height:100%;cursor:pointer}
 #select label:focus-within{outline:2px solid var(--accent)}
 #online .buttons{margin-top:14px}#sample,#save{color:var(--accent);font-weight:600}#notice,output{overflow-wrap:anywhere;white-space:pre-wrap;margin-top:15px}output:not(:empty){display:block;max-height:200px;overflow:auto;margin-bottom:14px}output:empty{display:none}#run:disabled{opacity:.55}
+
+.filters{flex-wrap:wrap}.meta{white-space:nowrap}#repo,#speed:not([hidden]){margin-bottom:12px}#speed:not([hidden]){display:block}#draft{color:var(--accent);font-weight:bold;padding:4px 0 10px}#repo input{margin:0 0 6px}#speed select{padding:6px;border-radius:7px;color:inherit;background:var(--soft);border:1px solid var(--line)}
+@media(max-width:730px){.filters{justify-content:flex-start;gap:5px}.filters button{padding:7px 8px}.title{gap:10px}.title h3{font-size:16px}footer button{padding:9px 10px}}

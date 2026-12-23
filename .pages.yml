@@ -18,6 +18,9 @@ content:
         type: select
         options:
           values:
+            - {value: word, label: Word 转 PDF}
+            - {value: studio, label: GitHub 视频工作台}
+            - {value: srt, label: 旁白转字幕}
             - {value: inventory, label: 文件清单}
             - {value: dedup, label: 文本去重}
             - {value: pretty, label: JSON 格式化}
@@ -25,6 +28,7 @@ content:
             - {value: count, label: 字数统计}
             - {value: digest, label: SHA-256 校验}
       - {name: version, label: 版本号, type: string, default: "1.0.0"}
+      - {name: guide, label: 下载版使用说明, type: text}
       - {name: example, label: 运行示例, type: string, required: true}
   - name: posts
     label: 博客
